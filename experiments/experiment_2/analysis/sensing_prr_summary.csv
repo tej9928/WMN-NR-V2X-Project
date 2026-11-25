@@ -1,0 +1,4 @@
+configuration,successful_runs,mean_prr_percent,std_prr_percent
+random,10,68.404,2.9448829489455774
+sensing,10,81.81911111111111,1.3857024979750785
+sensing_minus_random,10,13.415111111111106,2.470997599311353
