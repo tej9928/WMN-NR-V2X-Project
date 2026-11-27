@@ -60,7 +60,7 @@ def main():
         density = 1000 / distance
 
         pattern = f"ivd_{distance}m_seed*{DATABASE_SUFFIX}"
-        databases = sorted(RESULTS_DIR.glob(pattern))
+        databases = sorted(DB_DIR.glob(pattern))
 
         run_means = []
 
@@ -155,7 +155,7 @@ def main():
     plt.title("Spatial Vehicle Density vs Packet Reception Ratio")
 
     plt.xticks(x)
-    plt.ylim(67.5, 69.5)
+    plt.ylim(68.25, 68.6)
     plt.grid(True, linestyle="--", alpha=0.5)
     plt.tight_layout()
 
