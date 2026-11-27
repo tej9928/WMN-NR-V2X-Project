@@ -7,11 +7,6 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-
-# --------------------------------------------------
-# Paths and experiment configuration
-# --------------------------------------------------
-
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent / "experiments" / "experiment_3"
 
@@ -25,9 +20,8 @@ ANALYSIS_DIR.mkdir(parents=True, exist_ok=True)
 PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
-# --------------------------------------------------
+
 # Read transmitter-side PRR from a simulation DB
-# --------------------------------------------------
 
 def extract_prr(database_path):
     connection = sqlite3.connect(database_path)
@@ -65,8 +59,7 @@ def extract_prr(database_path):
                 f"No transmitter PRR records found in {database_path}"
             )
 
-        # avrgPrr stores ratios between 0 and 1.
-        # Convert the average transmitter PRR to percentage.
+        # avrgPrr stores ratios between 0 and 1. We convert the average transmitter PRR to percentage.
         mean_prr = statistics.mean(values) * 100
 
         return run_id, mean_prr, len(values)
@@ -75,9 +68,8 @@ def extract_prr(database_path):
         connection.close()
 
 
-# --------------------------------------------------
+
 # Load all databases for one configuration
-# --------------------------------------------------
 
 def load_configuration(database_dir, filename_prefix):
     results = {}
@@ -117,9 +109,7 @@ def load_configuration(database_dir, filename_prefix):
     return results
 
 
-# --------------------------------------------------
 # Load both configurations
-# --------------------------------------------------
 
 print("\nExperiment 3: Blind Retransmissions vs No Retransmissions")
 print("=" * 65)
@@ -144,9 +134,8 @@ if not common_runs:
     )
 
 
-# --------------------------------------------------
+
 # Per-run comparison
-# --------------------------------------------------
 
 per_seed_rows = []
 
@@ -177,9 +166,8 @@ with per_seed_csv.open("w", newline="") as file:
     writer.writerows(per_seed_rows)
 
 
-# --------------------------------------------------
+
 # Summary statistics
-# --------------------------------------------------
 
 no_values = [no_retx[s]["prr"] for s in common_runs]
 blind_values = [blind_retx[s]["prr"] for s in common_runs]
@@ -236,9 +224,7 @@ with summary_csv.open("w", newline="") as file:
     writer.writerows(summary_rows)
 
 
-# --------------------------------------------------
-# Print results
-# --------------------------------------------------
+# Printing the results
 
 print("\n" + "=" * 65)
 print("EXPERIMENT 3 SUMMARY")
@@ -267,9 +253,8 @@ print(
 print(f"Matched runs: {common_runs}")
 
 
-# --------------------------------------------------
+
 # Graph 1: Mean PRR with standard deviation
-# --------------------------------------------------
 
 labels = ["No retransmissions", "Blind retransmissions"]
 means = [no_summary["mean"], blind_summary["mean"]]
@@ -292,9 +277,7 @@ plt.savefig(PLOTS_DIR / "experiment_3_mean_prr.png", dpi=300)
 plt.close()
 
 
-# --------------------------------------------------
-# Graph 2: Per-run paired PRR comparison
-# --------------------------------------------------
+# Graph 2: Per-run paired PRR comparison (not really needed I guess, need to revisit)
 
 plt.figure(figsize=(9, 5))
 
@@ -324,9 +307,8 @@ plt.savefig(PLOTS_DIR / "experiment_3_per_seed_prr.png", dpi=300)
 plt.close()
 
 
-# --------------------------------------------------
+
 # Graph 3: PRR distribution
-# --------------------------------------------------
 
 plt.figure(figsize=(8, 5))
 

@@ -43,7 +43,8 @@ run_experiment() {
     fi
 
     echo "Running $config | maxTx=$max_tx | seed=$seed"
-
+    
+    # All the cmd line parameters are identical to the previous experiments, we only vary the slMaxTxTransNumPssch here
     local command="nr-v2x-west-to-east-highway \
         --numLanes=3 \
         --numVehiclesPerLane=5 \
@@ -79,10 +80,12 @@ echo "Blind retransmissions: maxTx=5"
 echo "Seeds: 1-10"
 echo
 
+# We limit slMaxTxTransNumPssch to 1 to simulate no retransmissions and 5 to simulate blind retransmissions
+# We run each case for 10 seeds and then average out the results
 for seed in "${SEEDS[@]}"; do
     run_experiment "no_retx" 1 "$seed"
     run_experiment "blind_retx" 5 "$seed"
 done
 
 echo
-echo "Experiment 3 campaign completed successfully."
+echo "Experiment 3 (retransmissions) completed successfully."
