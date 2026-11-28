@@ -1,0 +1,2 @@
+run_id,database,messages_sent,expected_deliveries,received_deliveries,timely_deliveries,prr_percent,deadline_reliability_percent,mean_latency_ms,median_latency_ms,p95_latency_ms,p99_latency_ms,max_latency_ms,v2xkpi_prr_200m_percent
+1,vehicle_platooning_tx5_rri20_run1-nr-v2x-west-to-east-highway.db,601,2404,2404,2404,100.0,100.0,11.810263607321138,10.9915909999998,22.99154300000028,22.991719000000188,22.991725000000685,100.0

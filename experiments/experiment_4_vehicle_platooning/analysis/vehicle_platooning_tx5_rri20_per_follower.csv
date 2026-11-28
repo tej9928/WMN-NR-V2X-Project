@@ -1,0 +1,5 @@
+reservation_period_ms,follower,distance_m,runs,mean_prr_percent,std_prr_percent,mean_deadline_reliability_percent,std_deadline_reliability_percent,ci95_deadline_reliability_percent,mean_latency_ms,p95_latency_ms,p99_latency_ms,meets_reliability_target
+20,1,20.0,1,100.0,0.0,100.0,0.0,0.0,11.810263607321138,22.99154300000028,22.991719000000188,YES
+20,2,40.0,1,100.0,0.0,100.0,0.0,0.0,11.810263607321138,22.99154300000028,22.991719000000188,YES
+20,3,60.0,1,100.0,0.0,100.0,0.0,0.0,11.810263607321138,22.99154300000028,22.991719000000188,YES
+20,4,80.0,1,100.0,0.0,100.0,0.0,0.0,11.810263607321138,22.99154300000028,22.991719000000188,YES
