@@ -1,0 +1,68 @@
+diff --git a/examples/nr-v2x-examples/nr-v2x-west-to-east-highway.cc b/examples/nr-v2x-examples/nr-v2x-west-to-east-highway.cc
+index b48ff51f..165d9f2c 100644
+--- a/examples/nr-v2x-examples/nr-v2x-west-to-east-highway.cc
++++ b/examples/nr-v2x-examples/nr-v2x-west-to-east-highway.cc
+@@ -454,6 +454,7 @@ main(int argc, char* argv[])
+     uint16_t interLaneDist = 4;     // meters
+     double speed = 38.88889;        // meter per second, default 140 km/h
+     bool enableOneTxPerLane = true;
++    bool enableLeaderTx = false;    // adding this to enable platooning behavior
+     bool logging = false;
+     bool harqEnabled = true;
+     Time delayBudget = Seconds(0); // Use T2 configuration
+@@ -524,6 +525,9 @@ main(int argc, char* argv[])
+                  "with odd number of UEs per lane, which makes the middle vehicle"
+                  "in each lane a transmitter",
+                  enableOneTxPerLane);
++    cmd.AddValue("enableLeaderTx",
++             "Front-most vehicle of each lane is the only transmitter (platoon leader)",
++             enableLeaderTx);   // platooning behavior
+     cmd.AddValue("useIPv6", "Use IPv6 instead of IPv4", useIPv6);
+     cmd.AddValue("packetSizeBe",
+                  "packet size in bytes to be used by best effort traffic",
+@@ -557,6 +561,9 @@ main(int argc, char* argv[])
+                  "The parameter which indicates the maximum number of reserved "
+                  "PSCCH/PSSCH resources that can be indicated by an SCI.",
+                  slMaxNumPerReserve);
++    cmd.AddValue("reservationPeriod",
++             "The resource reservation period in ms (0 = dynamic scheduling)",
++             reservationPeriod);
+     cmd.AddValue("slProbResourceKeep",
+                  "The parameter which indicates the probability with which the "
+                  "UE keeps the current resource when the resource reselection"
+@@ -641,6 +648,8 @@ main(int argc, char* argv[])
+      *  2. Assign position to the UEs
+      *  3. Install mobility model
+      */
++    NS_ABORT_MSG_IF(enableLeaderTx && enableOneTxPerLane,
++                "enableLeaderTx and enableOneTxPerLane are mutually exclusive"); // cannot be both true at the same time for obvious reasons
+     NS_ABORT_MSG_IF(
+         numVehiclesPerLane % 2 == 0 && enableOneTxPerLane == true,
+         "We only support odd number of vehicles per lane if enableOneTxPerLane is true");
+@@ -943,7 +952,7 @@ main(int argc, char* argv[])
+     NodeContainer rxSlUes;
+     NetDeviceContainer txSlUesNetDevice;
+     NetDeviceContainer rxSlUesNetDevice;
+-    if (enableOneTxPerLane)
++    if (enableOneTxPerLane || enableLeaderTx)
+     {
+         for (uint16_t i = 1; i <= numLanes * numVehiclesPerLane; i++)
+         {
+@@ -951,7 +960,7 @@ main(int argc, char* argv[])
+             if (i % numVehiclesPerLane == 0)
+             {
+                 uint16_t firstIndex = (i - numVehiclesPerLane) + 1;
+-                uint16_t txNodeId = (firstIndex + i) / 2;
++                uint16_t txNodeId = enableLeaderTx ? i : (firstIndex + i) / 2;  // if enableLeaderTx is true, we set the first vehicle as the transmitter or else we set the middle vehicle as the transmitter
+                 txNodeId = txNodeId - 1; // node id starts from 0
+                 txSlUes.Add(allSlUesContainer.Get(txNodeId));
+                 Ptr<NetDevice> dev = allSlUesContainer.Get(txNodeId)->GetDevice(0);
+@@ -1004,7 +1013,7 @@ main(int argc, char* argv[])
+     slInfo.m_castType = SidelinkInfo::CastType::Groupcast;
+     slInfo.m_dstL2Id = dstL2Id;
+     slInfo.m_rri = MilliSeconds(reservationPeriod);
+-    slInfo.m_dynamic = false;
++    slInfo.m_dynamic = (reservationPeriod == 0); // 0 selects dynamic scheduling
+     slInfo.m_pdb = delayBudget;
+     slInfo.m_harqEnabled = harqEnabled;
+     if (!useIPv6)
