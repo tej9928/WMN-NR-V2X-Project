@@ -8,16 +8,21 @@ The longitudinal road length is fixed at 320 m per lane.
 The number of vehicles per lane is varied, and the
 inter-vehicle distance is adjusted accordingly.
 
+Vehicle density is calculated using the inverse of the
+inter-vehicle distance:
+
+    density = 1000 / inter_vehicle_distance
+
 For every database:
-  - Read transmitter-level PRR from avrgPrr.
-  - Convert avrgPrr from [0, 1] to percent.
-  - Calculate mean PRR across transmitting vehicles.
-  - Retain mean numNieb as a diagnostic.
+    - Read transmitter-level PRR from avrgPrr.
+    - Convert avrgPrr from [0, 1] to percent.
+    - Calculate mean PRR across transmitting vehicles.
+    - Retain mean numNieb as a diagnostic.
 
 Across runs:
-  - Calculate mean and sample standard deviation.
-  - Compare sensing and random for the same density and seed.
-  - Calculate sensing-minus-random PRR difference per seed.
+    - Calculate mean and sample standard deviation.
+    - Compare sensing and random for the same density and seed.
+    - Calculate sensing-minus-random PRR difference per seed.
 
 Plot error bars show +/- one sample standard deviation.
 They are not confidence intervals.
@@ -84,7 +89,20 @@ def inter_vehicle_distance(vehicles_per_lane):
 
 
 def density_vehicles_per_km_per_lane(vehicles_per_lane):
-    return vehicles_per_lane * 1000.0 / ROAD_LENGTH_M
+    """
+    Calculate spacing-based linear density.
+
+    Density is the reciprocal of the inter-vehicle distance:
+        density = 1000 / IVD
+
+    This produces the original Experiment 1 values:
+        5 vehicles/lane  -> 12.5 vehicles/km/lane
+        9 vehicles/lane  -> 25.0 vehicles/km/lane
+        13 vehicles/lane -> 37.5 vehicles/km/lane
+        17 vehicles/lane -> 50.0 vehicles/km/lane
+    """
+    distance = inter_vehicle_distance(vehicles_per_lane)
+    return 1000.0 / distance
 
 
 def database_path(configuration, vehicles_per_lane, seed):
@@ -201,10 +219,12 @@ def create_prr_plot(summary_rows):
 
     ax.set_xlabel("Vehicle Density (vehicles/km/lane)")
     ax.set_ylabel("Average PRR (%)")
-    ax.set_title("Sensing-Based vs Random Resource Selection Across Vehicle Densities")
+    ax.set_title(
+        "Sensing-Based vs Random Resource Selection Across Vehicle Densities"
+    )
 
     ax.set_xticks(x_values)
-    ax.set_xticklabels([f"{x:.3f}" for x in x_values])
+    ax.set_xticklabels([f"{x:.1f}" for x in x_values])
 
     ax.set_ylim(0, 105)
     ax.grid(axis="y", linestyle="--", alpha=0.6)
@@ -263,7 +283,7 @@ def create_gain_plot(gain_rows):
     ax.set_title("PRR Gain from Sensing-Based Resource Selection")
 
     ax.set_xticks(x_values)
-    ax.set_xticklabels([f"{x:.3f}" for x in x_values])
+    ax.set_xticklabels([f"{x:.1f}" for x in x_values])
 
     ax.grid(axis="y", linestyle="--", alpha=0.6)
 
