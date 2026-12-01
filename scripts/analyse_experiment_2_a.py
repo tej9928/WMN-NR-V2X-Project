@@ -279,7 +279,7 @@ def create_gain_plot(gain_rows):
     ax.axhline(0, color="black", linewidth=1, linestyle="--")
 
     ax.set_xlabel("Vehicle Density (vehicles/km/lane)")
-    ax.set_ylabel("Sensing PRR - Random PRR (percentage points)")
+    ax.set_ylabel("Sensing PRR - Random PRR (%)")
     ax.set_title("PRR Gain from Sensing-Based Resource Selection")
 
     ax.set_xticks(x_values)
