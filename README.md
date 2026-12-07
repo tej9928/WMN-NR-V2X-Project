@@ -24,8 +24,8 @@ The generated plots can be found in the `/experiments/experiment_[number]/result
 To build and run the simulations and analyse the results, the following are required:
 
 - **Linux environment** (Ubuntu recommended).
-- **ns-3.48** network simulator.
-- **5G-LENA NR-V2X extension**, using the compatible `5g-lena-v5.1.y` version.
+- **ns-3.42** network simulator.
+- **5G-LENA NR-V2X extension**, using the compatible `ns-3-dev-v2x-v1.1`.
 - **C++ build tools**, including a C++ compiler and CMake.
 - **Python 3** with the following packages:
   - `pandas`
