@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This experiment is no longer relevant for the main project as this focused on varying just the inter vehicle distance
+# without varying the number of vehicles, which cannot be considered as a proper notion of "vehicle density".
+
 # Define the directories as they are present in the repo
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"

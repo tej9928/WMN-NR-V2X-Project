@@ -8,11 +8,6 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-
-# --------------------------------------------------
-# Directory configuration
-# --------------------------------------------------
-
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 
@@ -24,11 +19,6 @@ ANALYSIS_DIR = EXPERIMENT_DIR / "analysis"
 
 DATABASE_SUFFIX = "-nr-v2x-west-to-east-highway.db"
 
-
-# --------------------------------------------------
-# Experiment configuration
-# --------------------------------------------------
-
 LANES = 3
 VEHICLES_PER_LANE = [5, 9, 13, 17]
 
@@ -36,16 +26,8 @@ ROAD_LENGTH = 320.0
 
 SEEDS = list(range(1, 11))
 
-
-# --------------------------------------------------
-# Database processing
-# --------------------------------------------------
-
 def analyse_database(db_path):
     """
-    Read transmitter-level PRR values from one simulation
-    database and return the average PRR and neighbour count.
-
     PRR values in avrgPrr are stored as fractions (0 to 1).
     They are converted to percentages here.
     """
@@ -92,11 +74,6 @@ def analyse_database(db_path):
     )
 
     return run_mean_prr, run_mean_neighbours
-
-
-# --------------------------------------------------
-# Main analysis
-# --------------------------------------------------
 
 def main():
 
@@ -160,8 +137,7 @@ def main():
             continue
 
         mean_prr = statistics.mean(run_means)
-
-        # Sample standard deviation requires at least two runs.
+        
         std_prr = (
             statistics.stdev(run_means)
             if len(run_means) > 1
@@ -196,9 +172,7 @@ def main():
             f"Successful runs: {len(run_means)}"
         )
 
-    # --------------------------------------------------
-    # Save CSV summary
-    # --------------------------------------------------
+    # Save CSV
 
     if not summary:
         raise RuntimeError(
@@ -228,9 +202,7 @@ def main():
     print()
     print(f"CSV summary saved to: {csv_path}")
 
-    # --------------------------------------------------
-    # Generate PRR vs vehicle density plot
-    # --------------------------------------------------
+    # Generate plot
 
     x = [
         row["density_vehicles_per_km_per_lane"]
@@ -274,10 +246,6 @@ def main():
     plt.close()
 
     print(f"Plot saved to: {plot_path}")
-
-    # --------------------------------------------------
-    # Final summary
-    # --------------------------------------------------
 
     print()
     print("=" * 75)

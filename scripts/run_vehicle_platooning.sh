@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
-# Experiment 4: 3GPP TS 22.186 R.5.2-004 vehicle platooning.
+# 3GPP TS 22.186 R.5.2-004 vehicle platooning.
 # 5-vehicle platoon, leader -> 4 followers, 400 B at 30 msg/s, 130 km/h.
 #
-# Sweeps the sidelink resource reservation period (RRI) because the default
-# 100 ms does not suit 33 ms traffic (see analysis). 0 = dynamic scheduling.
-#
-# Requires the C++ options --enableLeaderTx and --reservationPeriod in
-# nr-v2x-west-to-east-highway.cc.
-# Any parameter can be overridden from the environment, e.g.
-#   RUNS=3 RRI_LIST="0 20" APP_DURATION_S=5 ./run_vehicle_platooning.sh
+# RRI is varied to study it's effects on deadline delivery. This is because
+# the default 100 ms RRI does not suit 33 ms traffic.
 
 set -Eeuo pipefail
 
@@ -22,9 +17,9 @@ RUNS="${RUNS:-10}"
 FIRST_RNG_RUN="${FIRST_RNG_RUN:-1}"
 APP_DURATION_S="${APP_DURATION_S:-20}"
 MAX_PSSCH_TX="${MAX_PSSCH_TX:-5}"          # same as experiment_1; set 1 to disable blind retransmissions
-STOP_ON_FAIL="${STOP_ON_FAIL:-0}"          # 1 = abort the sweep on the first failed run
+STOP_ON_FAIL="${STOP_ON_FAIL:-0}"
 RRI_LIST="${RRI_LIST:-0 20 40 100}"        # ms; 0 = dynamic. Periodic values must be multiples of the 20-slot sidelink pool (20, 40, 60, 80, 100)
-T2_SLOTS="${T2_SLOTS:-20}"                 # selection window end; keeps the PDB under 25 ms (1 ms slots)
+T2_SLOTS="${T2_SLOTS:-20}"
 
 # R.5.2-004 scenario
 NUM_LANES="${NUM_LANES:-1}"

@@ -4,7 +4,6 @@ import statistics
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-# Experiment configuration
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 
@@ -107,7 +106,7 @@ def main():
         print("No results available.")
         return
 
-    # Save CSV summary
+    # Save CSV
     csv_path = ANALYSIS_DIR / "density_prr_summary.csv"
 
     with open(csv_path, "w", newline="") as file:
@@ -118,7 +117,6 @@ def main():
         writer.writeheader()
         writer.writerows(summary)
 
-    # Sort by increasing spatial density
     summary.sort(
         key=lambda row: row["density_vehicles_per_km_per_lane"]
     )

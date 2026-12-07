@@ -21,7 +21,7 @@ PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 
-# Read transmitter-side PRR from a simulation DB
+# Read transmitter-side PRR
 
 def extract_prr(database_path):
     connection = sqlite3.connect(database_path)
@@ -69,7 +69,7 @@ def extract_prr(database_path):
 
 
 
-# Load all databases for one configuration
+# Load all DBs
 
 def load_configuration(database_dir, filename_prefix):
     results = {}
@@ -108,9 +108,6 @@ def load_configuration(database_dir, filename_prefix):
 
     return results
 
-
-# Load both configurations
-
 print("\nExperiment 3: Blind Retransmissions vs No Retransmissions")
 print("=" * 65)
 
@@ -132,10 +129,6 @@ if not common_runs:
     raise SystemExit(
         "\nNo matched runs available. Run both configurations first."
     )
-
-
-
-# Per-run comparison
 
 per_seed_rows = []
 
@@ -164,10 +157,6 @@ with per_seed_csv.open("w", newline="") as file:
     )
     writer.writeheader()
     writer.writerows(per_seed_rows)
-
-
-
-# Summary statistics
 
 no_values = [no_retx[s]["prr"] for s in common_runs]
 blind_values = [blind_retx[s]["prr"] for s in common_runs]
@@ -223,9 +212,6 @@ with summary_csv.open("w", newline="") as file:
     writer.writeheader()
     writer.writerows(summary_rows)
 
-
-# Printing the results
-
 print("\n" + "=" * 65)
 print("EXPERIMENT 3 SUMMARY")
 print("=" * 65)
@@ -252,10 +238,6 @@ print(
 
 print(f"Matched runs: {common_runs}")
 
-
-
-# Graph 1: Mean PRR with standard deviation
-
 labels = ["No retransmissions", "Blind retransmissions"]
 means = [no_summary["mean"], blind_summary["mean"]]
 stds = [no_summary["std"], blind_summary["std"]]
@@ -277,7 +259,7 @@ plt.savefig(PLOTS_DIR / "experiment_3_mean_prr.png", dpi=300)
 plt.close()
 
 
-# Graph 2: Per-run paired PRR comparison (not really needed I guess, need to revisit)
+# Per-run paired PRR comparison (not really needed I guess, need to revisit)
 
 plt.figure(figsize=(9, 5))
 
@@ -308,7 +290,7 @@ plt.close()
 
 
 
-# Graph 3: PRR distribution
+# PRR distribution
 
 plt.figure(figsize=(8, 5))
 

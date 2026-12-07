@@ -3,10 +3,6 @@
 
 set -euo pipefail
 
-# --------------------------------------------------
-# Directory configuration
-# --------------------------------------------------
-
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 NS3_ROOT="$(cd -- "$PROJECT_ROOT/.." && pwd)"
@@ -14,10 +10,6 @@ NS3_ROOT="$(cd -- "$PROJECT_ROOT/.." && pwd)"
 EXPERIMENT_DIR="$PROJECT_ROOT/experiments/experiment_2_a"
 DB_DIR="$EXPERIMENT_DIR/results/databases"
 LOG_DIR="$EXPERIMENT_DIR/results/logs"
-
-# --------------------------------------------------
-# Experiment configuration
-# --------------------------------------------------
 
 LANES=3
 VEHICLES_PER_LANE=(5 9 13 17)
@@ -34,10 +26,6 @@ CONFIGURATIONS=(
     "sensing:true"
 )
 
-# --------------------------------------------------
-# Common simulation arguments
-# --------------------------------------------------
-
 COMMON_ARGS=(
     "--numLanes=${LANES}"
     "--enableOneTxPerLane=false"
@@ -45,10 +33,6 @@ COMMON_ARGS=(
     "--slMaxTxTransNumPssch=5"
     "--saveDb=true"
 )
-
-# --------------------------------------------------
-# Prepare directories
-# --------------------------------------------------
 
 mkdir -p "$DB_DIR" "$LOG_DIR"
 
@@ -78,13 +62,9 @@ echo "Configurations:    random, sensing"
 echo "Total runs:        ${TOTAL_RUNS}"
 echo "============================================================"
 
-# --------------------------------------------------
-# Run simulations
-# --------------------------------------------------
-
 for vehicles in "${VEHICLES_PER_LANE[@]}"; do
 
-    # Keep the first-to-last vehicle distance fixed.
+    # Keep the first-to-last vehicle distance fixed. Calculate IVD similar to experiment 1.
     distance=$(awk -v road_length="$ROAD_LENGTH" -v n="$vehicles" \
         'BEGIN { printf "%.12f", road_length / (n - 1) }')
 

@@ -1,32 +1,5 @@
 
 #!/usr/bin/env python3
-"""
-Analyse Experiment 2a: Random vs sensing-based resource
-selection across different vehicle densities.
-
-The longitudinal road length is fixed at 320 m per lane.
-The number of vehicles per lane is varied, and the
-inter-vehicle distance is adjusted accordingly.
-
-Vehicle density is calculated using the inverse of the
-inter-vehicle distance:
-
-    density = 1000 / inter_vehicle_distance
-
-For every database:
-    - Read transmitter-level PRR from avrgPrr.
-    - Convert avrgPrr from [0, 1] to percent.
-    - Calculate mean PRR across transmitting vehicles.
-    - Retain mean numNieb as a diagnostic.
-
-Across runs:
-    - Calculate mean and sample standard deviation.
-    - Compare sensing and random for the same density and seed.
-    - Calculate sensing-minus-random PRR difference per seed.
-
-Plot error bars show +/- one sample standard deviation.
-They are not confidence intervals.
-"""
 
 from pathlib import Path
 import csv
@@ -38,11 +11,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-
-# --------------------------------------------------
-# Directory configuration
-# --------------------------------------------------
-
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 
@@ -51,11 +19,6 @@ EXPERIMENT_DIR = PROJECT_ROOT / "experiments" / "experiment_2_a"
 DATABASE_DIR = EXPERIMENT_DIR / "results" / "databases"
 ANALYSIS_DIR = EXPERIMENT_DIR / "analysis"
 PLOT_DIR = EXPERIMENT_DIR / "results" / "plots"
-
-
-# --------------------------------------------------
-# Experiment configuration
-# --------------------------------------------------
 
 NUM_LANES = 3
 VEHICLES_PER_LANE = [5, 9, 13, 17]
@@ -68,11 +31,6 @@ SEEDS = list(range(1, 11))
 CONFIGURATIONS = ["random", "sensing"]
 
 EXAMPLE_SUFFIX = "-nr-v2x-west-to-east-highway.db"
-
-
-# --------------------------------------------------
-# Helper functions
-# --------------------------------------------------
 
 def mean_or_none(values):
     return statistics.mean(values) if values else None
@@ -165,11 +123,6 @@ def write_csv(path, rows, fieldnames):
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
-
-
-# --------------------------------------------------
-# Plotting
-# --------------------------------------------------
 
 def create_prr_plot(summary_rows):
 
@@ -296,11 +249,6 @@ def create_gain_plot(gain_rows):
 
     plt.close(fig)
 
-
-# --------------------------------------------------
-# Main analysis
-# --------------------------------------------------
-
 def main():
 
     ANALYSIS_DIR.mkdir(parents=True, exist_ok=True)
@@ -312,10 +260,6 @@ def main():
     print("=" * 90)
     print("Experiment 2a: Sensing vs Random Across Vehicle Densities")
     print("=" * 90)
-
-    # --------------------------------------------------
-    # Process individual simulation databases
-    # --------------------------------------------------
 
     for vehicles in VEHICLES_PER_LANE:
 
@@ -366,10 +310,8 @@ def main():
                     f"PRR {metrics['mean_prr_percent']:7.3f}% | "
                     f"Neighbours {metrics['mean_neighbours']:.2f}"
                 )
-
-    # --------------------------------------------------
-    # Save per-run CSV
-    # --------------------------------------------------
+                
+    # Save CSV
 
     write_csv(
         ANALYSIS_DIR / "experiment_2_a_per_run.csv",
@@ -387,10 +329,6 @@ def main():
             "mean_neighbours",
         ],
     )
-
-    # --------------------------------------------------
-    # Calculate summary statistics and sensing gain
-    # --------------------------------------------------
 
     summary_rows = []
     gain_rows = []
@@ -463,10 +401,6 @@ def main():
             "std_gain_percent_points": stdev_or_zero(paired_gains),
         })
 
-    # --------------------------------------------------
-    # Save summary CSVs
-    # --------------------------------------------------
-
     write_csv(
         ANALYSIS_DIR / "experiment_2_a_summary.csv",
         summary_rows,
@@ -499,16 +433,10 @@ def main():
         ],
     )
 
-    # --------------------------------------------------
     # Generate plots
-    # --------------------------------------------------
 
     create_prr_plot(summary_rows)
     create_gain_plot(gain_rows)
-
-    # --------------------------------------------------
-    # Print final summary
-    # --------------------------------------------------
 
     print()
     print("=" * 110)

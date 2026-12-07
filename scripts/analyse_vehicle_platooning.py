@@ -1,25 +1,4 @@
 #!/usr/bin/env python3
-"""
-Analyse Experiment 4: 3GPP TS 22.186, R.5.2-004 vehicle platooning.
-
-Data source: the `pktTxRx` table written by nr-v2x-west-to-east-highway
-(application-level Tx trace on the leader, Rx trace on each follower).
-
-Databases are named  vehicle_platooning_tx<N>_rri<MS>_run<K>-<example>.db
-and are grouped by (max PSSCH tx, reservation period). For each group the
-script computes, over every expected leader -> follower delivery:
-  * PRR                   = delivered / expected
-  * latency               = rx time - tx time, same sequence number (ms)
-  * deadline reliability  = delivered within the deadline / expected
-`expected` = (messages sent) x (number of followers), so lost packets stay in
-the denominator. Each group is compared with the R.5.2-004 targets
-(25 ms, 90 %), and a cross-group comparison is written when there are several.
-
-Usage:
-    python3 analyse_vehicle_platooning.py
-    python3 analyse_vehicle_platooning.py --rri 0 20          # only these RRIs
-    python3 analyse_vehicle_platooning.py --db-dir /path/to/databases --gap 20
-"""
 
 from __future__ import annotations
 
@@ -43,17 +22,13 @@ DEFAULT_EXPERIMENT_DIR = (
 TABLE = "pktTxRx"
 NAME_RE = re.compile(r"_tx(\d+)_rri(\d+)_run(\d+)")
 
-# two-sided 95 % Student t critical values for df = 1..30
 T_975 = [
     12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
     2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
     2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
 ]
 
-
-# ---------------------------------------------------------------------------
 # helpers
-# ---------------------------------------------------------------------------
 def percentile(values, pct):
     if not values:
         return None
@@ -99,10 +74,6 @@ def write_csv(path, rows, fields):
         for row in rows:
             writer.writerow({k: row.get(k) for k in fields})
 
-
-# ---------------------------------------------------------------------------
-# one database
-# ---------------------------------------------------------------------------
 def analyse_database(db_path, args):
     connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
@@ -205,10 +176,6 @@ def analyse_database(db_path, args):
         "_latencies": all_lat,
     }
 
-
-# ---------------------------------------------------------------------------
-# one group of runs (same tx count and reservation period)
-# ---------------------------------------------------------------------------
 def summarise_group(label, tx, rri, results, args):
     def agg(key):
         return mean_sd_ci([r[key] for r in results if r[key] is not None])
@@ -387,10 +354,6 @@ def print_group(group, args):
     print(f"Requirement ({args.target_reliability:.0f}% within {args.deadline_ms:g} ms) met: "
           f"{'YES' if group['met'] else 'NO'} (overall and every follower)")
 
-
-# ---------------------------------------------------------------------------
-# comparison across groups
-# ---------------------------------------------------------------------------
 def write_comparison(groups, args, out_dir, plot_dir):
     fields = [
         "max_pssch_tx", "reservation_period_ms", "runs", "mean_prr_percent",
@@ -422,7 +385,7 @@ def write_comparison(groups, args, out_dir, plot_dir):
     plt.savefig(plot_dir / "vehicle_platooning_comparison_reliability.png", dpi=200)
     plt.close()
 
-    # latency (log scale: baseline is hundreds of ms, good settings are few ms)
+    # latency
     plt.figure(figsize=(max(8, 1.6 * len(groups) + 3), 5))
     w = 0.27
     for off, key, lab in ((-w, "mean_of_run_mean_latency_ms", "Mean"),

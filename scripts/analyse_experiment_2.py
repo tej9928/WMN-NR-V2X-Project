@@ -92,7 +92,7 @@ def main():
 
     summary = []
 
-    # Calculate statistics for each configuration
+    # Calculate for each configuration
     for configuration in CONFIGURATIONS:
 
         run_values = list(results[configuration].values())
@@ -117,7 +117,6 @@ def main():
             f"Std Dev = {std_prr:.2f}%"
         )
 
-    # Paired comparison: compare only seeds available in both configurations
     common_seeds = sorted(
         set(results["random"]) & set(results["sensing"])
     )
@@ -152,7 +151,7 @@ def main():
         f"Std Dev = {std_difference:.2f}"
     )
 
-    # Save summary CSV
+    # Save CSV
     csv_path = ANALYSIS_DIR / "sensing_prr_summary.csv"
 
     with open(csv_path, "w", newline="") as file:
@@ -163,7 +162,7 @@ def main():
         writer.writeheader()
         writer.writerows(summary)
 
-    # Plot mean PRR for both configurations
+    # Generate plot
     plot_rows = summary[:2]
 
     labels = [row["configuration"] for row in plot_rows]

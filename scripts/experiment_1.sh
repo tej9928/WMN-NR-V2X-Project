@@ -3,10 +3,6 @@
 
 set -euo pipefail
 
-# --------------------------------------------------
-# Directory configuration
-# --------------------------------------------------
-
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 NS3_ROOT="$(cd -- "$PROJECT_ROOT/.." && pwd)"
@@ -16,24 +12,16 @@ EXPERIMENT_DIR="$PROJECT_ROOT/experiments/experiment_1"
 DB_DIR="$EXPERIMENT_DIR/results/databases"
 LOG_DIR="$EXPERIMENT_DIR/results/logs"
 
-# --------------------------------------------------
-# Experiment configuration
-# --------------------------------------------------
-
+# We use this pre-written example
 EXAMPLE="nr-v2x-west-to-east-highway"
 
 LANES=3
 VEHICLES_PER_LANE=(5 9 13 17)
 
-# Fixed longitudinal distance between first and last
-# vehicle in each lane.
+# Fixed distance between first and last vehicle in each lane
 ROAD_LENGTH=320.0
 
 SEEDS=(1 2 3 4 5 6 7 8 9 10)
-
-# --------------------------------------------------
-# Common simulation arguments
-# --------------------------------------------------
 
 COMMON_ARGS=(
     "--numLanes=${LANES}"
@@ -44,10 +32,6 @@ COMMON_ARGS=(
     "--saveDb=true"
 )
 
-# --------------------------------------------------
-# Prepare directories
-# --------------------------------------------------
-
 mkdir -p "$DB_DIR" "$LOG_DIR"
 
 cd "$NS3_ROOT"
@@ -56,10 +40,6 @@ if [[ ! -x "./ns3" ]]; then
     echo "ERROR: ns-3 executable not found at $NS3_ROOT/./ns3"
     exit 1
 fi
-
-# --------------------------------------------------
-# Run experiment
-# --------------------------------------------------
 
 TOTAL_RUNS=$((${#VEHICLES_PER_LANE[@]} * ${#SEEDS[@]}))
 CURRENT_RUN=0
@@ -76,8 +56,8 @@ echo "=================================================="
 
 for vehicles in "${VEHICLES_PER_LANE[@]}"; do
 
-    # Calculate spacing so that:
-    # (vehicles - 1) * interVehicleDist = ROAD_LENGTH
+    # Calculate spacing so that: (vehicles - 1) * interVehicleDist = ROAD_LENGTH
+    # This way, both number of vehicles and their closeness both increase with each run thus increasing "density"
     distance=$(awk -v road_length="$ROAD_LENGTH" -v n="$vehicles" \
     'BEGIN { printf "%.12f", road_length / (n - 1) }')
 
